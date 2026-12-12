@@ -11,8 +11,8 @@ const LINES: { k: string; v: string; href?: string }[] = [
   { k: "linkedin", v: "linkedin.com/in/hsimonet", href: site.linkedin },
   { k: "github", v: "github.com/HugoSimonet", href: site.github },
   { k: "resume", v: site.resume, href: site.resume },
-  { k: "location", v: "Los Angeles, CA · remote" },
-  { k: "status", v: "open_to_work" },
+  { k: "location", v: site.location },
+  { k: "now", v: "Senior Analyst @ E15 · Compass Group" },
 ];
 
 export default function Contact() {
@@ -68,7 +68,7 @@ export default function Contact() {
                 Let&rsquo;s <em>talk</em>.
               </span>
             }
-            lede="I'm looking for Data Analyst, BI Analyst, AI Engineer and AI Solutions roles in Los Angeles or remote. The fastest way to reach me is email."
+            lede="I'm a Senior Analyst at E15 in New York. For anything about data, models or the projects on this page, email is the fastest way to reach me."
           />
           <div className="contact__actions" data-reveal>
             <a className="btn btn--primary btn--lg" href={`mailto:${site.email}`}>

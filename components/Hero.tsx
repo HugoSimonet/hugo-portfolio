@@ -24,7 +24,9 @@ export default function Hero() {
         <p className="hero__status">
           <span className="pulse" aria-hidden />
           <span className="hero__status-long">{site.status}</span>
-          <span className="hero__status-short" aria-hidden>Open to data &amp; AI roles</span>
+          <span className="hero__status-short" aria-hidden>
+            {site.statusShort}
+          </span>
         </p>
 
         <h1 id="hero-title" className="hero__name" aria-label={site.name}>

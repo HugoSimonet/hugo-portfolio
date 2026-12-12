@@ -55,7 +55,7 @@ export default function DataCoCase() {
     <article className="case case--dataco" aria-labelledby="dataco-title">
       <header className="case__head">
         <div className="case__label" data-reveal>
-          <span className="case__num">Case 02</span>
+          <span className="case__num">Case 03</span>
           <span className="case__rule" aria-hidden />
           <span>Business intelligence · Power BI · DAX · Power Query</span>
         </div>

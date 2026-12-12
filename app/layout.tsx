@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   title,
   description: site.description,
   authors: [{ name: site.name }],
-  keywords: ["Hugo Simonet", "data analyst", "Power BI", "machine learning", "reinforcement learning", "UCSB", "Los Angeles"],
+  keywords: ["Hugo Simonet", "data analyst", "Power BI", "machine learning", "reinforcement learning", "Bayesian forecasting", "UCSB", "New York"],
   openGraph: {
     type: "website",
     title,

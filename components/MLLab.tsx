@@ -170,7 +170,7 @@ export default function MLLab() {
     <article className="case case--ml" aria-labelledby="ml-title">
       <header className="case__head">
         <div className="case__label" data-reveal>
-          <span className="case__num">Case 03</span>
+          <span className="case__num">Case 04</span>
           <span className="case__rule" aria-hidden />
           <span>Machine learning · PyTorch · scikit-learn · NumPy</span>
         </div>

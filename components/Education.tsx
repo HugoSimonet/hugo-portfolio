@@ -4,7 +4,7 @@ import { education, timeline } from "@/lib/content";
 
 const T0 = 2021;
 const T1 = 2027;
-const NOW = 2026.9;
+const NOW = 2026.95;
 const pct = (t: number) => ((t - T0) / (T1 - T0)) * 100;
 
 export default function Education() {
@@ -35,20 +35,30 @@ export default function Education() {
               <span
                 key={e.short}
                 className="tl__seg tl__seg--edu"
-                style={{ left: `${pct(e.from)}%`, width: `${pct(e.to) - pct(e.from)}%`, "--d": `${i * 200}ms` } as CSSProperties}
+                style={
+                  {
+                    left: `${pct(e.from)}%`,
+                    width: `${pct(e.to) - pct(e.from)}%`,
+                    "--d": `${i * 200}ms`,
+                  } as CSSProperties
+                }
               >
                 <em>{e.short}</em>
               </span>
             ))}
             <span
               className="tl__seg tl__seg--work"
-              style={{ left: `${pct(2025.92)}%`, width: `${pct(NOW) - pct(2025.92)}%`, "--d": "450ms" } as CSSProperties}
+              style={
+                { left: `${pct(2025.92)}%`, width: `${pct(NOW) - pct(2025.92)}%`, "--d": "450ms" } as CSSProperties
+              }
             >
               <em>Compass</em>
             </span>
             <span
               className="tl__seg tl__seg--work tl__seg--low"
-              style={{ left: `${pct(2026.2)}%`, width: `${pct(2026.8) - pct(2026.2)}%`, "--d": "600ms" } as CSSProperties}
+              style={
+                { left: `${pct(2026.2)}%`, width: `${pct(2026.8) - pct(2026.2)}%`, "--d": "600ms" } as CSSProperties
+              }
             >
               <em>H&amp;C</em>
             </span>
@@ -56,7 +66,7 @@ export default function Education() {
               <i key={m.label} className="tl__tick" style={{ left: `${pct(m.t)}%` }} />
             ))}
             <span className="tl__now" style={{ left: `${pct(NOW)}%` }}>
-              now
+              now · E15
             </span>
           </div>
         </div>

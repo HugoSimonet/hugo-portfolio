@@ -4,14 +4,15 @@
 export const site = {
   name: "Hugo Simonet",
   role: "Data analyst & AI builder",
-  location: "Los Angeles, CA",
+  location: "New York, NY",
   email: "hsimonet1311@gmail.com",
   linkedin: "https://www.linkedin.com/in/hsimonet",
   github: "https://github.com/HugoSimonet",
   resume: "/resume/Hugo-Simonet-Resume.pdf",
-  status: "Open to Data Analyst, BI Analyst and AI Engineer roles",
+  status: "Senior Analyst, Strategy & Analytics at E15 · Compass Group",
+  statusShort: "Senior Analyst at E15 · Compass Group",
   description:
-    "Hugo Simonet is a data analyst and AI builder in Los Angeles with a B.S. in Statistics & Data Science from UCSB. Power BI dashboards, data audits, and machine learning, including a reinforcement-learning agent that beats the best Catan strategies.",
+    "Hugo Simonet is a Senior Analyst in Strategy & Analytics at E15 (Compass Group) in New York, with a B.S. in Statistics & Data Science from UCSB. Power BI dashboards, Bayesian forecasting and machine learning, including a reinforcement-learning agent that beats the best Catan strategies.",
 };
 
 export const nav = [
@@ -25,8 +26,8 @@ export const nav = [
 export const heroStats = [
   { value: 2_000_000, display: "2M", label: "games simulated to rank Catan strategies" },
   { value: 180_519, display: "180,519", label: "order lines modeled in Power BI" },
+  { value: 1_034_988, display: "1M+", suffix: "+", label: "powerlifting results behind my strength priors" },
   { value: 3_937, display: "3,937", label: "SKUs in a production-planning prototype" },
-  { value: 800, display: "800+", suffix: "+", label: "courses ingested by my ETL pipelines" },
 ];
 
 /* ───────────────────────── Catan Bot Lab ───────────────────────── */
@@ -45,27 +46,22 @@ export const catan = {
     {
       tag: "Engine",
       title: "A simulator fast enough to ask big questions.",
-      body: "I wrote the full four-player base game in Rust: bank and harbor trades, the robber, dev cards, Longest Road. Every random stream is seeded, so any game replays exactly. 25 tests cover the tricky rules and re-check invariants after every action of 420 full games.",
+      body: "The full four-player base game in Rust: bank and harbor trades, the robber, dev cards, Longest Road. Every random stream is seeded, so any game replays exactly, and 25 tests re-check the rules after every action of 420 full games.",
     },
     {
       tag: "Tournament",
       title: "Two million games to settle an argument.",
-      body: "I turned the community's best-known strategies into one parameterized bot, tuned each with coordinate ascent over about 8 million games, then ran a 2,000,000-game tournament with seats rotated and common random numbers. Balanced wins. Port Master, the specialist, finishes last.",
+      body: "The community's best-known strategies became one parameterized bot, tuned over about 8 million games, then ranked in a 2,000,000-game tournament with seats rotated. Balanced wins. Port Master, the specialist, finishes last.",
     },
     {
-      tag: "Learning",
+      tag: "Training",
       title: "A network that was never shown a strategy.",
-      body: "PPO with action masking and a graph network over the board, which learned about 3× faster than a flat MLP. A curriculum (random play, then weaker bots, then the tuned strategies), then a self-play league: 262 million decisions over 2.6 million games in 16 hours.",
-    },
-    {
-      tag: "Focus",
-      title: "Practice against what beats you.",
-      body: "In the first league, half the opponent seats went to copies of the agent, which it already beat. Phase 2 gave 75% of seats to the strategy bots, picked by prioritized fictitious self-play: another 197 million decisions in 8 hours.",
+      body: "PPO with a graph network over the board: a curriculum, a self-play league, then two focused phases that gave most seats to the bots it was losing to. 656 million decisions over 6.7 million games, 32 hours on one GPU.",
     },
     {
       tag: "Look-ahead",
-      title: "Then it learned to think a turn ahead.",
-      body: "Before an uncertain move, each candidate is played to the agent's next turn in 16 imagined futures (hidden cards re-dealt, so it never peeks) and scored by its own value network. The final agent wins 36.1% against the three strongest bots. The best hand-written strategy, in the same seat, wins 28.9%.",
+      title: "Then it learned to think ahead, and to learn from its own thinking.",
+      body: "Before a close call, it plays each candidate two rounds forward in 16 imagined futures, with hidden cards re-dealt so it never peeks. Fine-tuning on 200,000 of those games and re-tuning the search took it to 45.1% against the three strongest bots. The best hand-written strategy, in the same seat, wins 28.9%.",
     },
   ],
   learned: [
@@ -79,29 +75,85 @@ export const catan = {
     },
     {
       label: "Dev cards bought per game",
-      agent: 7.6,
+      agent: 7.0,
       base: 1.7,
       max: 8,
       unit: "",
-      note: "Close to Dev-Card Rush (7.8). It holds Largest Army in 58% of its games.",
+      note: "Close to Dev-Card Rush (7.8). It holds Largest Army in 56% of its games.",
     },
     {
       label: "Turn of first city",
-      agent: 32,
+      agent: 30,
       base: 42,
       max: 50,
       unit: "",
-      note: "Its first city comes about ten turns before Balanced's.",
+      note: "Its first city comes about twelve turns before Balanced's.",
       lowerIsBetter: true,
     },
     {
       label: "Games ending with Longest Road",
-      agent: 7,
+      agent: 11,
       base: 29,
       max: 35,
       unit: "%",
-      note: "It almost ignores Longest Road. Nobody told it to.",
+      note: "It mostly ignores Longest Road. Nobody told it to.",
     },
+  ],
+};
+
+/* ───────────────────────── Posterior (training app) ───────────────────────── */
+
+export const posterior = {
+  demo: "https://posterior-demo.vercel.app",
+  question: "Can a training log tell you the odds of hitting your goal?",
+  pitch:
+    "A phone-first app for training, diet and bodyweight. It forecasts my lifts with honest uncertainty and grades its own predictions. My data stays on my home server; the public demo runs on a simulated lifter.",
+  specs: [
+    { k: "Models", v: "Kalman filter · PyMC" },
+    { k: "Priors", v: "1,034,988 meet results" },
+    { k: "Stack", v: "React PWA · FastAPI · Postgres" },
+    { k: "Hosting", v: "Home server, private" },
+  ],
+  models: [
+    {
+      id: "e1rm",
+      kicker: "Estimated max",
+      title: "Every set counts toward a max.",
+      body: "Each working set becomes an estimated one-rep max. Reps in reserve count as reps, so an easy set doesn't read as a weak one. A session's value is its best set.",
+    },
+    {
+      id: "kalman",
+      kicker: "Trend weight + calorie burn",
+      title: "A Kalman filter sees through the scale.",
+      body: "One state-space model tracks true weight and daily calorie burn together, from noisy weigh-ins and food logs. Missed weigh-ins and unlogged days widen the band instead of breaking it.",
+    },
+    {
+      id: "priors",
+      kicker: "Bayesian growth curves",
+      title: "Priors from a million meet results.",
+      body: "Each lift follows a saturating curve, fitted nightly in PyMC and pooled across lifts. Until my own sessions take over, it starts from what OpenPowerlifting's public data says about lifters like me.",
+    },
+  ],
+  /** Median first-year gain (% of the starting lift), men, all bodyweights. Source: research/priors/README.md. */
+  priorGains: [
+    { lift: "Squat", gains: [9.4, 4.6, 2.7] },
+    { lift: "Bench", gains: [7.3, 3.9, 1.7] },
+    { lift: "Deadlift", gains: [7.0, 3.0, 1.7] },
+  ],
+  /** strength_v1 vs. the straight-line forecast, weekly backtest on the simulated lifter (docs/MODELS.md, section 3b). */
+  backtest: [
+    { ahead: "7 days", curve: 2.3, line: 2.7 },
+    { ahead: "14 days", curve: 2.4, line: 3.1 },
+    { ahead: "28 days", curve: 2.6, line: 3.9 },
+    { ahead: "56 days", curve: 2.7, line: 5.9 },
+  ],
+  milestones: [
+    { id: "M0", label: "Foundations + demo", state: "built" },
+    { id: "M1", label: "Logging, in daily use", state: "built" },
+    { id: "M2", label: "Estimates + forecast archive", state: "built" },
+    { id: "M3", label: "Bayesian forecasts + goal odds", state: "now" },
+    { id: "M4", label: "What-if simulator", state: "next" },
+    { id: "M5", label: "Report card + live accuracy", state: "next" },
   ],
 };
 
@@ -176,7 +228,11 @@ export const dataco = {
   ],
   funnel: { total: 53, dead: 6, pii: 4, redundant: 6 },
   schema: {
-    fact: { name: "Fact_Orders", rows: "180,519", note: "Grain: one order line. Order Item Id is unique, zero duplicates." },
+    fact: {
+      name: "Fact_Orders",
+      rows: "180,519",
+      note: "Grain: one order line. Order Item Id is unique, zero duplicates.",
+    },
     dims: [
       {
         name: "Dim_Customer",
@@ -184,7 +240,11 @@ export const dataco = {
         note: "Deduplicated on Customer Id. I caught an earlier version keyed on the wrong column, which had collapsed 20,652 customers into 563. Now checked three ways.",
       },
       { name: "Dim_Product", rows: "118", note: "Name, category, department and price, keyed on Product Card Id." },
-      { name: "Dim_Date", rows: "1,461", note: "Generated calendar, 2015–2018, marked as the date table. Year ▸ Quarter ▸ Month ▸ Date." },
+      {
+        name: "Dim_Date",
+        rows: "1,461",
+        note: "Generated calendar, 2015–2018, marked as the date table. Year ▸ Quarter ▸ Month ▸ Date.",
+      },
     ],
   },
   facts: [
@@ -207,7 +267,8 @@ export const mlLab = {
       metric: "0.99",
       metricLabel: "F1 on manufacturing defects",
       summary: "An autoencoder that learns what normal parts look like and flags anything it can't reconstruct.",
-      detail: "Reconstruction error is the anomaly score. Benchmarked on four datasets (fraud, network intrusion, manufacturing and IoT); the same framework also implements Isolation Forest, One-Class SVM and LOF.",
+      detail:
+        "Reconstruction error is the anomaly score. Benchmarked on four datasets (fraud, network intrusion, manufacturing and IoT); the same framework also implements Isolation Forest, One-Class SVM and LOF.",
       href: "https://github.com/HugoSimonet/ML-Projects/tree/main/anomaly_detection_system",
     },
     {
@@ -217,7 +278,8 @@ export const mlLab = {
       metric: "95%",
       metricLabel: "cross-validated accuracy",
       summary: "Collaborative and content-based filtering blended into one ranking, over 100K+ interactions.",
-      detail: "User- and item-based collaborative filtering, TF-IDF content features and matrix factorization, blended with weighted rank fusion and evaluated with cross-validation.",
+      detail:
+        "User- and item-based collaborative filtering, TF-IDF content features and matrix factorization, blended with weighted rank fusion and evaluated with cross-validation.",
       href: "https://github.com/HugoSimonet/ML-Projects/tree/main/Recommendation-System",
     },
     {
@@ -227,7 +289,8 @@ export const mlLab = {
       metric: "14K+",
       metricLabel: "Reddit comments labeled",
       summary: "A text classifier trained on more than 14,000 Reddit comments.",
-      detail: "Trained and evaluated with scikit-learn on more than 14,000 Reddit comments: informal, messy text rather than a tidy benchmark.",
+      detail:
+        "Trained and evaluated with scikit-learn on more than 14,000 Reddit comments: informal, messy text rather than a tidy benchmark.",
       href: "https://github.com/HugoSimonet/ML-Projects",
     },
     {
@@ -237,7 +300,8 @@ export const mlLab = {
       metric: "0",
       metricLabel: "ML libraries used",
       summary: "Handwritten-digit recognition with nothing but NumPy matrix math.",
-      detail: "Parameter initialization, forward propagation, backpropagation and gradient descent written by hand, to understand what the frameworks do for you.",
+      detail:
+        "Parameter initialization, forward propagation, backpropagation and gradient descent written by hand, to understand what the frameworks do for you.",
       href: "https://github.com/HugoSimonet/ML-Projects/tree/main/MNIST-NN",
     },
   ],
@@ -245,7 +309,31 @@ export const mlLab = {
 
 /* ───────────────────────── Experience ───────────────────────── */
 
-export const experience = [
+export type Role = {
+  role: string;
+  org: string;
+  where: string;
+  when: string;
+  summary: string;
+  note?: string;
+  metrics: { k: string; v: string }[];
+  bullets: string[];
+  stack: string[];
+};
+
+export const experience: Role[] = [
+  {
+    role: "Senior Analyst, Strategy & Analytics",
+    org: "E15 Group · Compass Group USA",
+    where: "New York, NY",
+    when: "Dec 2026 – Present",
+    summary:
+      "Strategy and analytics for Restaurant Associates, Compass Group's restaurant and corporate-dining company in New York: analyses, dashboards and automation for food and beverage operations.",
+    note: "New role as of December 14, 2026. Projects land here as I ship them.",
+    metrics: [],
+    bullets: [],
+    stack: [],
+  },
   {
     role: "Data Analyst / AI Solution Specialist",
     org: "Hair & Compounds / Vitabae",
@@ -347,14 +435,16 @@ export const timeline = [
   { t: 2025.45, label: "B.S.", kind: "edu" },
   { t: 2025.92, label: "Compass", kind: "work" },
   { t: 2026.2, label: "H&C / Vitabae", kind: "work" },
+  { t: 2026.95, label: "E15", kind: "work" },
 ] as const;
 
 /* ───────────────────────── Toolkit matrix ───────────────────────── */
 
 export const toolkitCols = [
   { id: "hc", short: "H&C", full: "Hair & Compounds / Vitabae" },
-  { id: "compass", short: "Compass", full: "Compass AI Academic Advising" },
+  { id: "compass", short: "Compass AI", full: "Compass AI Academic Advising" },
   { id: "catan", short: "Catan", full: "Catan Bot Lab" },
+  { id: "posterior", short: "Posterior", full: "Posterior training app" },
   { id: "dataco", short: "DataCo", full: "DataCo Power BI dashboard" },
   { id: "ml", short: "ML Lab", full: "ML-Projects repo" },
   { id: "ucsb", short: "UCSB", full: "UC Santa Barbara coursework" },
@@ -370,6 +460,7 @@ export const toolkit: { tool: string; group: string; uses: Partial<Record<ColId,
     uses: {
       hc: "BigQuery joins and aggregations behind the sales and social dashboards.",
       compass: "Postgres (Supabase) for the course and program data.",
+      posterior: "Postgres schema and migrations, plus a view that grades every archived forecast.",
     },
   },
   {
@@ -379,6 +470,7 @@ export const toolkit: { tool: string; group: string; uses: Partial<Record<ColId,
       hc: "Data cleaning and ETL with a 7-person offshore data team.",
       compass: "ETL scripts that ingest 800+ courses and 329 programs.",
       catan: "PPO training, the self-play league, sweeps and the analysis pipeline.",
+      posterior: "FastAPI back end, the model worker, and the notebook that learns priors from OpenPowerlifting.",
       dataco: "Profiled 53 columns and verified every redundant pair row by row.",
       ml: "Autoencoders, recommenders and classifiers.",
     },
@@ -399,6 +491,7 @@ export const toolkit: { tool: string; group: string; uses: Partial<Record<ColId,
     group: "Data",
     uses: {
       catan: "Seat rotation, common random numbers and Wilson confidence intervals.",
+      posterior: "Kalman filter for trend weight and calorie burn; forecasts graded on interval coverage.",
       dataco: "RFM segmentation from rank quintiles.",
       ucsb: "B.S. Statistics & Data Science.",
     },
@@ -411,14 +504,28 @@ export const toolkit: { tool: string; group: string; uses: Partial<Record<ColId,
       ml: "Autoencoder anomaly detector.",
     },
   },
+  {
+    tool: "Bayesian modeling",
+    group: "ML",
+    uses: {
+      posterior:
+        "Hierarchical growth curves in PyMC, refit nightly behind a diagnostics gate (R-hat, ESS, divergences).",
+      ucsb: "Bayesian analysis coursework.",
+    },
+  },
   { tool: "scikit-learn", group: "ML", uses: { ml: "Hybrid recommender and sentiment classifier." } },
-  { tool: "Rust", group: "Engineering", uses: { catan: "Game engine, bots, vectorized RL environment and PyO3 bindings." } },
+  {
+    tool: "Rust",
+    group: "Engineering",
+    uses: { catan: "Game engine, bots, vectorized RL environment and PyO3 bindings." },
+  },
   {
     tool: "TypeScript · React",
     group: "Engineering",
     uses: {
       compass: "React 19 / Express front end and API.",
       catan: "Next.js results site with an interactive replay viewer.",
+      posterior: "Offline-first React PWA on my iPhone, and the same build as a public demo.",
     },
   },
   { tool: "Supabase", group: "Engineering", uses: { compass: "Database and backend for the advising platform." } },
@@ -426,7 +533,9 @@ export const toolkit: { tool: string; group: string; uses: Partial<Record<ColId,
     tool: "Docker",
     group: "Infra",
     uses: {
-      homelab: "Every service runs as a container (Jellyfin, Nextcloud, Pi-hole, Home Assistant), managed in Portainer.",
+      homelab:
+        "Every service runs as a container (Jellyfin, Nextcloud, Pi-hole, Home Assistant), managed in Portainer.",
+      posterior: "API, Postgres, model worker and a Tailscale sidecar in one compose file, on a fixed RAM budget.",
       ml: "Dockerfile and docker-compose for the recommender's API.",
     },
   },
@@ -434,10 +543,18 @@ export const toolkit: { tool: string; group: string; uses: Partial<Record<ColId,
     tool: "Linux",
     group: "Infra",
     uses: {
-      homelab: "Headless Ubuntu Server on a repurposed laptop, run entirely over SSH. It also hosts my modded Minecraft server.",
+      homelab:
+        "Headless Ubuntu Server on a repurposed laptop, run entirely over SSH. It also hosts my modded Minecraft server.",
     },
   },
-  { tool: "Tailscale", group: "Infra", uses: { homelab: "Private remote access to every service from anywhere over my own tailnet." } },
+  {
+    tool: "Tailscale",
+    group: "Infra",
+    uses: {
+      homelab: "Private remote access to every service from anywhere over my own tailnet.",
+      posterior: "Private HTTPS from my phone to the app, with no ports open to the internet.",
+    },
+  },
   { tool: "n8n · Apify", group: "AI", uses: { hc: "Workflows that discover and score creators." } },
   {
     tool: "Claude Code · LLMs",

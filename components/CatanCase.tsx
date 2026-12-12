@@ -1,22 +1,23 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowUpRight, Github } from "./icons";
 import { catan } from "@/lib/content";
-import { curveAt, finalEval, tournament, trainingCurve, trainingStages } from "@/lib/data";
+import { curveAt, finalEval, ladder, tournament, trainingCurve, trainingStages } from "@/lib/data";
 
 /* ── chart geometry ─────────────────────────────────────────── */
 const VW = 640;
 const VH = 400;
 const M = { l: 44, r: 18, t: 40, b: 46 };
-const XMAX = 11000;
+const XMAX = 14000;
 const YMAX = 40;
 const sx = (u: number) => M.l + (u / XMAX) * (VW - M.l - M.r);
 const sy = (v: number) => VH - M.b - (v / YMAX) * (VH - M.t - M.b);
 const LINE = trainingCurve.map(([u, v], i) => `${i ? "L" : "M"}${sx(u).toFixed(1)},${sy(v).toFixed(1)}`).join("");
 const AREA = `${LINE}L${sx(XMAX).toFixed(1)},${sy(0).toFixed(1)}L${sx(trainingCurve[0][0]).toFixed(1)},${sy(0).toFixed(1)}Z`;
-const LAST = trainingCurve[trainingCurve.length - 1][1];
+
+/* The ladder's x axis runs from 0 to LMAX percent. */
+const LMAX = 50;
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const rand = (i: number) => {
@@ -27,12 +28,11 @@ const rand = (i: number) => {
   return (x >>> 0) / 4294967296;
 };
 
-function viewFor(step: number) {
-  return step === 0 ? 0 : step === 1 ? 1 : 2;
-}
+const FILES = ["catan-sim bench", "tournament.json", "training/metrics.jsonl", "improvements.json"];
 
 export default function CatanCase() {
   const [step, setStep] = useState(0);
+  const [rungs, setRungs] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const clip = useRef<SVGRectElement>(null);
   const head = useRef<SVGGElement>(null);
@@ -48,15 +48,17 @@ export default function CatanCase() {
 
     const apply = (idx: number, prog: number) => {
       const p = clamp(prog / 0.8, 0, 1);
-      const u = idx < 2 ? 50 : idx === 2 ? 50 + p * 7950 : idx === 3 ? 8000 + p * 3000 : XMAX;
+      const u = idx < 2 ? 50 : idx === 2 ? 50 + p * (XMAX - 50) : XMAX;
       if (clip.current) clip.current.setAttribute("width", String(Math.max(0, sx(u) - M.l + 2)));
       const v = curveAt(u);
       if (head.current) head.current.setAttribute("transform", `translate(${sx(u).toFixed(1)} ${sy(v).toFixed(1)})`);
       if (readout.current) {
+        const flip = u > XMAX * 0.66;
         readout.current.textContent = `update ${Math.round(u).toLocaleString("en-US")} · ${v.toFixed(1)}%`;
-        readout.current.setAttribute("text-anchor", u > 7600 ? "end" : "start");
-        readout.current.setAttribute("x", u > 7600 ? "-12" : "12");
+        readout.current.setAttribute("text-anchor", flip ? "end" : "start");
+        readout.current.setAttribute("x", flip ? "-12" : "12");
       }
+      setRungs(idx < 3 ? 0 : Math.min(ladder.length, 1 + Math.floor(p * ladder.length)));
     };
 
     const update = () => {
@@ -104,7 +106,7 @@ export default function CatanCase() {
     return () => cancelAnimationFrame(raf);
   }, [step]);
 
-  const view = viewFor(step);
+  const view = step;
 
   return (
     <article className="case case--catan" aria-labelledby="catan-title">
@@ -134,7 +136,7 @@ export default function CatanCase() {
             </dl>
             <div className="case__links">
               <a className="btn btn--primary btn--sm" href={catan.live} target="_blank" rel="noopener">
-                Live site <ArrowUpRight />
+                Visit Catan Bot Lab <ArrowUpRight />
               </a>
               <a className="btn btn--ghost btn--sm" href={catan.code} target="_blank" rel="noopener">
                 <Github /> Source
@@ -165,9 +167,7 @@ export default function CatanCase() {
                 <i />
                 <i />
               </span>
-              <span className="stage__file">
-                {view === 0 ? "catan-sim bench" : view === 1 ? "tournament.json" : "training/metrics.jsonl"}
-              </span>
+              <span className="stage__file">{FILES[view]}</span>
               <span className="stage__steps">
                 {catan.steps.map((_, i) => (
                   <b key={i} className={i === step ? "on" : i < step ? "done" : undefined} />
@@ -185,7 +185,12 @@ export default function CatanCase() {
                 {Array.from({ length: 216 }, (_, i) => (
                   <i
                     key={i}
-                    style={{ "--dl": `${(rand(i) * 2.4).toFixed(2)}s`, "--du": `${(0.6 + rand(i + 7) * 1.6).toFixed(2)}s` } as CSSProperties}
+                    style={
+                      {
+                        "--dl": `${(rand(i) * 2.4).toFixed(2)}s`,
+                        "--du": `${(0.6 + rand(i + 7) * 1.6).toFixed(2)}s`,
+                      } as CSSProperties
+                    }
                   />
                 ))}
               </div>
@@ -217,7 +222,11 @@ export default function CatanCase() {
                   <em>25% break-even</em>
                 </span>
                 {tournament.map((t, i) => (
-                  <div className={`bars__row${i === 0 ? " is-top" : ""}`} key={t.name} style={{ "--i": i } as CSSProperties}>
+                  <div
+                    className={`bars__row${i === 0 ? " is-top" : ""}`}
+                    key={t.name}
+                    style={{ "--i": i } as CSSProperties}
+                  >
                     <span className="bars__name">{t.name}</span>
                     <span className="bars__track">
                       <span className="bars__fill" style={{ "--w": t.win / 40 } as CSSProperties} />
@@ -233,9 +242,14 @@ export default function CatanCase() {
               </p>
             </div>
 
-            {/* View 2: training curve */}
+            {/* View 2: training curve, four phases */}
             <div className={`view view--curve${view === 2 ? " is-active" : ""}`} aria-hidden={view !== 2}>
-              <svg viewBox={`0 0 ${VW} ${VH}`} className="curve" role="img" aria-label="Win rate during training rises from 5% to 28%; with look-ahead the final agent reaches 36.1%, above the 28.9% of the best hand-written strategy.">
+              <svg
+                viewBox={`0 0 ${VW} ${VH}`}
+                className="curve"
+                role="img"
+                aria-label="Win rate during training rises from 5% to 30% over 14,000 updates: a curriculum, a self-play league, then phases 2 and 2b. By the end it passes the 28.9% of the best hand-written strategy in the same seat."
+              >
                 <defs>
                   <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0" stopColor="var(--accent)" stopOpacity=".28" />
@@ -247,10 +261,16 @@ export default function CatanCase() {
                 </defs>
 
                 {trainingStages.map((s, i) => (
-                  <g key={s.label} className={`curve__stage${i === 2 && step < 3 ? " is-dim" : ""}`}>
-                    <rect x={sx(s.from)} y={M.t} width={sx(s.to) - sx(s.from)} height={VH - M.t - M.b} className={i % 2 ? "odd" : "even"} />
-                    <text x={sx(s.from) + 8} y={M.t - 12}>
-                      {s.label}
+                  <g key={s.label} className="curve__stage">
+                    <rect
+                      x={sx(s.from)}
+                      y={M.t}
+                      width={sx(s.to) - sx(s.from)}
+                      height={VH - M.t - M.b}
+                      className={i % 2 ? "odd" : "even"}
+                    />
+                    <text x={sx(s.from) + 6} y={M.t - 12}>
+                      {sx(s.to) - sx(s.from) < 90 ? s.short : s.label}
                     </text>
                   </g>
                 ))}
@@ -263,8 +283,14 @@ export default function CatanCase() {
                     </text>
                   </g>
                 ))}
-                {[0, 2000, 4000, 6000, 8000, 10000].map((u) => (
-                  <text key={u} className="curve__tick" x={sx(u)} y={VH - M.b + 20} textAnchor="middle">
+                {[0, 2000, 4000, 6000, 8000, 10000, 12000, 14000].map((u) => (
+                  <text
+                    key={u}
+                    className="curve__tick"
+                    x={sx(u)}
+                    y={VH - M.b + 20}
+                    textAnchor={u === XMAX ? "end" : "middle"}
+                  >
                     {u === 0 ? "0" : `${u / 1000}k`}
                   </text>
                 ))}
@@ -274,14 +300,14 @@ export default function CatanCase() {
 
                 <g className="curve__ref">
                   <line x1={M.l} x2={VW - M.r} y1={sy(finalEval.breakEven)} y2={sy(finalEval.breakEven)} />
-                  <text x={M.l + 8} y={sy(finalEval.breakEven) - 6}>
+                  <text x={M.l + 8} y={sy(finalEval.breakEven) + 15}>
                     25% break-even, 4 players
                   </text>
                 </g>
 
-                <g className={`curve__ref curve__ref--best${step >= 4 ? " is-on" : ""}`}>
+                <g className={`curve__ref curve__ref--best${step >= 2 ? " is-on" : ""}`}>
                   <line x1={M.l} x2={VW - M.r} y1={sy(finalEval.balancedInSeat)} y2={sy(finalEval.balancedInSeat)} />
-                  <text x={sx(4200)} y={sy(finalEval.balancedInSeat) - 7}>
+                  <text x={M.l + 8} y={sy(finalEval.balancedInSeat) - 7}>
                     Best hand-written strategy, same seat · 28.9%
                   </text>
                 </g>
@@ -291,31 +317,74 @@ export default function CatanCase() {
                   <path d={LINE} className="curve__line" />
                 </g>
 
-                <g ref={head} className={`curve__head${step >= 2 && step < 4 ? " is-on" : ""}`}>
+                <g ref={head} className={`curve__head${step === 2 ? " is-on" : ""}`}>
                   <circle r="9" className="halo" />
                   <circle r="3.5" />
                   <text ref={readout} x="12" y="-12">
                     update 50
                   </text>
                 </g>
-
-                <g className={`curve__look${step >= 4 ? " is-on" : ""}`}>
-                  <line x1={sx(XMAX)} x2={sx(XMAX)} y1={sy(LAST)} y2={sy(finalEval.lookahead)} />
-                  <line className="ci" x1={sx(XMAX) - 6} x2={sx(XMAX) + 6} y1={sy(finalEval.lookaheadCi[1])} y2={sy(finalEval.lookaheadCi[1])} />
-                  <line className="ci" x1={sx(XMAX) - 6} x2={sx(XMAX) + 6} y1={sy(finalEval.lookaheadCi[0])} y2={sy(finalEval.lookaheadCi[0])} />
-                  <circle cx={sx(XMAX)} cy={sy(finalEval.lookahead)} r="10" className="halo" />
-                  <circle cx={sx(XMAX)} cy={sy(finalEval.lookahead)} r="4.5" />
-                  <text x={sx(XMAX) - 16} y={sy(finalEval.lookahead) - 4} textAnchor="end" className="big">
-                    36.1%
-                  </text>
-                  <text x={sx(XMAX) - 16} y={sy(finalEval.lookahead) + 14} textAnchor="end">
-                    final agent + look-ahead
-                  </text>
-                </g>
               </svg>
               <p className="view__note view__note--curve">
-                Win rate against the three strongest bots during training (512-game evaluations, smoothed). Final
-                figure: 40,448 held-out games, 95% CI 35.6–36.6%.
+                Win rate against the three strongest bots during training (512- to 2,048-game evaluations, smoothed
+                within each phase).
+              </p>
+            </div>
+
+            {/* View 3: what each step added, on the same held-out games */}
+            <div className={`view view--ladder${view === 3 ? " is-active" : ""}`} aria-hidden={view !== 3}>
+              <p className="view__kicker">Win rate · the same 40,448 held-out games · seats rotated</p>
+              <div className="ladder">
+                <span
+                  className="ladder__ref ladder__ref--even"
+                  style={{ "--x": finalEval.breakEven / LMAX } as CSSProperties}
+                >
+                  <em>25% break-even</em>
+                </span>
+                <span
+                  className="ladder__ref ladder__ref--best"
+                  style={{ "--x": finalEval.balancedInSeat / LMAX } as CSSProperties}
+                >
+                  <em>Balanced, same seat · 28.9%</em>
+                </span>
+                {ladder.map((r, i) => {
+                  const prev = i ? ladder[i - 1].win : 0;
+                  return (
+                    <div
+                      key={r.key}
+                      className={`ladder__row ladder__row--${r.kind}${i < rungs ? " is-on" : ""}${i === ladder.length - 1 ? " is-top" : ""}`}
+                      style={{ "--i": i } as CSSProperties}
+                    >
+                      <span className="ladder__name">
+                        {r.label}
+                        <small>{r.detail}</small>
+                      </span>
+                      <span className="ladder__track">
+                        <span className="ladder__ghost" style={{ "--w": prev / LMAX } as CSSProperties} />
+                        <span
+                          className="ladder__seg"
+                          style={{ "--a": prev / LMAX, "--b": r.win / LMAX } as CSSProperties}
+                        />
+                      </span>
+                      <span className="ladder__val">
+                        {r.win.toFixed(1)}%<small>{i ? `+${(r.win - prev).toFixed(1)}` : "start"}</small>
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="ladder__legend" aria-hidden>
+                <span>
+                  <i className="train" /> more training
+                </span>
+                <span>
+                  <i className="search" /> search at play time
+                </span>
+              </p>
+              <p className="view__note">
+                Final agent: {finalEval.win}% (95% CI {finalEval.ci[0]}–{finalEval.ci[1]}%). Across all ten three-bot
+                tables it averages {finalEval.allTables}%, against {finalEval.allTablesBalanced}% for Balanced in its
+                seat.
               </p>
             </div>
           </div>
@@ -333,50 +402,41 @@ export default function CatanCase() {
           <p className="learned__lede" data-reveal>
             It settled between Ore-Wheat-Sheep and Dev-Card Rush. Hover a stat to compare it with the Balanced bot.
           </p>
-          <ul className="learned__grid">
-            {catan.learned.map((l, i) => (
-              <li className="lstat" key={l.label} tabIndex={0} data-reveal style={{ "--d": `${i * 70}ms` } as CSSProperties}>
-                <p className="lstat__label">{l.label}</p>
-                <div className="lstat__bars">
-                  <span className="lstat__row lstat__row--agent">
-                    <i style={{ "--w": l.agent / l.max } as CSSProperties} />
-                    <b>
-                      {l.lowerIsBetter ? "turn " : ""}
-                      {l.agent}
-                      {l.unit}
-                    </b>
-                    <em>agent</em>
-                  </span>
-                  <span className="lstat__row">
-                    <i style={{ "--w": l.base / l.max } as CSSProperties} />
-                    <b>
-                      {l.lowerIsBetter ? "turn " : ""}
-                      {l.base}
-                      {l.unit}
-                    </b>
-                    <em>Balanced</em>
-                  </span>
-                </div>
-                <p className="lstat__note">{l.note}</p>
-              </li>
-            ))}
-          </ul>
         </div>
-        <figure className="replay" data-reveal style={{ "--d": "120ms" } as CSSProperties}>
-          <a href={catan.live} target="_blank" rel="noopener" className="replay__link">
-            <Image
-              src="/img/catan-replay.png"
-              alt="Catan Bot Lab replay viewer: the learned agent (red) wins with 10 victory points in 76 turns against Balanced, Ore-Wheat-Sheep and Road Builder."
-              width={1360}
-              height={1060}
-              sizes="(max-width: 900px) 100vw, 40vw"
-            />
-            <span className="replay__cta">
-              Visit Catan Bot Lab <ArrowUpRight />
-            </span>
-          </a>
-          <figcaption>The learned agent (red) wins in 76 turns against the three strongest bots.</figcaption>
-        </figure>
+        <ul className="learned__grid">
+          {catan.learned.map((l, i) => (
+            <li
+              className="lstat"
+              key={l.label}
+              tabIndex={0}
+              data-reveal
+              style={{ "--d": `${i * 70}ms` } as CSSProperties}
+            >
+              <p className="lstat__label">{l.label}</p>
+              <div className="lstat__bars">
+                <span className="lstat__row lstat__row--agent">
+                  <i style={{ "--w": l.agent / l.max } as CSSProperties} />
+                  <b>
+                    {l.lowerIsBetter ? "turn " : ""}
+                    {l.max <= 10 ? l.agent.toFixed(1) : l.agent}
+                    {l.unit}
+                  </b>
+                  <em>agent</em>
+                </span>
+                <span className="lstat__row">
+                  <i style={{ "--w": l.base / l.max } as CSSProperties} />
+                  <b>
+                    {l.lowerIsBetter ? "turn " : ""}
+                    {l.max <= 10 ? l.base.toFixed(1) : l.base}
+                    {l.unit}
+                  </b>
+                  <em>Balanced</em>
+                </span>
+              </div>
+              <p className="lstat__note">{l.note}</p>
+            </li>
+          ))}
+        </ul>
       </div>
     </article>
   );

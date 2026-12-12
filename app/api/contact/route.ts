@@ -11,9 +11,12 @@ export function GET() {
       linkedin: site.linkedin,
       github: site.github,
       resume: site.resume,
-      location: "Los Angeles, CA · remote",
-      status: "open_to_work",
-      looking_for: ["Data Analyst", "BI Analyst", "AI Engineer", "AI Solutions Specialist"],
+      location: site.location,
+      now: {
+        title: "Senior Analyst, Strategy & Analytics",
+        company: "E15 Group, Compass Group USA",
+        since: "2026-12",
+      },
     },
     { headers: { "Cache-Control": "public, max-age=3600" } },
   );

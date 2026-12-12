@@ -8,6 +8,7 @@ import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
 import MLLab from "@/components/MLLab";
 import Nav from "@/components/Nav";
+import PosteriorCase from "@/components/PosteriorCase";
 import RevealRoot from "@/components/RevealRoot";
 import SectionHead from "@/components/SectionHead";
 import Toolkit from "@/components/Toolkit";
@@ -32,9 +33,10 @@ export default function Home() {
                   Things I&rsquo;ve <em>built</em>.
                 </span>
               }
-              lede="Three case studies: a reinforcement-learning agent, a Power BI build, and a lab of smaller models. Every number on this page comes from the project it describes."
+              lede="Four case studies: a reinforcement-learning agent, a Bayesian training app, a Power BI build, and a lab of smaller models. Every number on this page comes from the project it describes."
             />
             <CatanCase />
+            <PosteriorCase />
             <DataCoCase />
             <MLLab />
           </div>

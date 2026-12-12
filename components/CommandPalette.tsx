@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, Copy, FileText, Hash, Search } from "./icons";
-import { catan, mlLab, nav, site } from "@/lib/content";
+import { catan, mlLab, nav, posterior, site } from "@/lib/content";
 
 type Item = { id: string; label: string; hint: string; group: string; run: () => void; icon: "hash" | "out" | "copy" | "file" };
 
@@ -28,6 +28,7 @@ export default function CommandPalette() {
     return [
       ...nav.map((n) => ({ id: n.id, label: n.label, hint: n.alias, group: "Jump to", run: go(n.id), icon: "hash" as const })),
       { id: "catan-live", label: "Catan Bot Lab: live site", hint: "replays + results", group: "Open", run: out(catan.live), icon: "out" },
+      { id: "posterior-demo", label: "Posterior: live demo", hint: "simulated lifter", group: "Open", run: out(posterior.demo), icon: "out" },
       { id: "catan-code", label: "Catan Bot Lab: source", hint: "github", group: "Open", run: out(catan.code), icon: "out" },
       { id: "ml", label: "ML-Projects repo", hint: "github", group: "Open", run: out(mlLab.repo), icon: "out" },
       { id: "gh", label: "GitHub profile", hint: "HugoSimonet", group: "Open", run: out(site.github), icon: "out" },
