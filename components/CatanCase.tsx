@@ -17,7 +17,7 @@ const LINE = trainingCurve.map(([u, v], i) => `${i ? "L" : "M"}${sx(u).toFixed(1
 const AREA = `${LINE}L${sx(XMAX).toFixed(1)},${sy(0).toFixed(1)}L${sx(trainingCurve[0][0]).toFixed(1)},${sy(0).toFixed(1)}Z`;
 
 /* The ladder's x axis runs from 0 to LMAX percent. */
-const LMAX = 50;
+const LMAX = 60;
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const rand = (i: number) => {
@@ -356,7 +356,14 @@ export default function CatanCase() {
                       style={{ "--i": i } as CSSProperties}
                     >
                       <span className="ladder__name">
-                        {r.label}
+                        {"short" in r ? (
+                          <>
+                            <span className="ladder__full">{r.label}</span>
+                            <span className="ladder__short">{r.short}</span>
+                          </>
+                        ) : (
+                          r.label
+                        )}
                         <small>{r.detail}</small>
                       </span>
                       <span className="ladder__track">
@@ -380,11 +387,14 @@ export default function CatanCase() {
                 <span>
                   <i className="search" /> search at play time
                 </span>
+                <span>
+                  <i className="learn" /> learning from its search
+                </span>
               </p>
               <p className="view__note">
                 Final agent: {finalEval.win}% (95% CI {finalEval.ci[0]}–{finalEval.ci[1]}%). Across all ten three-bot
                 tables it averages {finalEval.allTables}%, against {finalEval.allTablesBalanced}% for Balanced in its
-                seat.
+                seat, and wins more than half its games at every one.
               </p>
             </div>
           </div>

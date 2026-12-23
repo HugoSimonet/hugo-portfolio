@@ -1325,6 +1325,9 @@ html:not(.js) .ladder__row {
   line-height: 1.25;
   color: var(--text);
 }
+.ladder__short {
+  display: none;
+}
 .ladder__name small {
   font-size: 11px;
   color: var(--text-3);
@@ -1369,6 +1372,9 @@ html:not(.js) .ladder__seg {
 .ladder__row--search .ladder__seg {
   background: var(--accent);
 }
+.ladder__row--learn .ladder__seg {
+  background: var(--accent-2);
+}
 .ladder__row.is-top .ladder__track {
   box-shadow: 0 0 0 1px rgba(255, 122, 61, 0.35);
 }
@@ -1384,7 +1390,8 @@ html:not(.js) .ladder__seg {
   font-size: 10.5px;
   color: var(--text-3);
 }
-.ladder__row--search .ladder__val small {
+.ladder__row--search .ladder__val small,
+.ladder__row--learn .ladder__val small {
   color: var(--accent-2);
 }
 .ladder__row.is-top .ladder__val {
@@ -1393,7 +1400,8 @@ html:not(.js) .ladder__seg {
 }
 .ladder__legend {
   display: flex;
-  gap: 18px;
+  flex-wrap: wrap;
+  gap: 4px 18px;
   font-family: var(--font-mono), monospace;
   font-size: 11px;
   color: var(--text-3);
@@ -1414,9 +1422,33 @@ html:not(.js) .ladder__seg {
 .ladder__legend i.search {
   background: var(--accent);
 }
+.ladder__legend i.learn {
+  background: var(--accent-2);
+}
 .view--ladder .view__note {
   margin-top: 0;
   padding-top: 10px;
+}
+/* Short laptop screens: tighter rows so the note stays inside the stage. */
+@media (min-width: 901px) and (max-height: 820px) {
+  .ladder {
+    gap: 4px;
+    padding: 16px 0 14px;
+  }
+  .ladder__name {
+    font-size: 12.5px;
+    line-height: 1.15;
+  }
+  .ladder__name small {
+    font-size: 10.5px;
+  }
+  .ladder__track {
+    height: 20px;
+  }
+  .ladder__val {
+    font-size: 12.5px;
+    line-height: 1.1;
+  }
 }
 
 /* what it learned */
@@ -4104,8 +4136,12 @@ a.term__v:hover {
     font-size: 12px;
   }
   .ladder__name small,
-  .ladder__val small {
+  .ladder__val small,
+  .ladder__full {
     display: none;
+  }
+  .ladder__short {
+    display: inline;
   }
   .ladder__track {
     height: 16px;

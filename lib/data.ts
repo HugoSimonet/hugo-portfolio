@@ -132,36 +132,36 @@ export const trainingStages = [
 /**
  * Each step measured on the same 40,448 held-out games against the three
  * strongest strategies, all seats rotated, on seeds no setting was tuned on.
- * Source: results/improvements.json (rounded to 0.1).
+ * Source: results/improvements.json at catan-bot-lab a932793 (rounded to 0.1).
+ * Steps on the kept path only; a few neighbors are merged to keep it short
+ * (look-ahead 37.9 then two turns ahead 40.1; re-tune 45.1 then openings 45.9;
+ * expert rounds 55.2 then 56.7).
  */
 export const ladder = [
   { key: "phase1", label: "First run", detail: "8,000 PPO updates", win: 24.0, kind: "base" },
   { key: "phase2", label: "Phase 2", detail: "focus on the bots it lost to", win: 29.8, kind: "train" },
   { key: "phase2b", label: "Phase 2b", detail: "lower learning rate", win: 31.9, kind: "train" },
-  { key: "look", label: "Look-ahead", detail: "16 imagined futures", win: 37.9, kind: "search" },
+  { key: "look", label: "Look-ahead", detail: "two turns, 16 futures", win: 40.1, kind: "search" },
+  { key: "distill", label: "Learns from it", detail: "200,000 look-ahead games", win: 43.1, kind: "learn" },
+  { key: "retuned", label: "Re-tuned search", detail: "plus deeper openings", win: 45.9, kind: "search" },
+  { key: "value", label: "Value network", detail: "scores each future", win: 49.4, kind: "search" },
+  { key: "halving", label: "Deeper search", detail: "close calls get 16 more", win: 50.9, kind: "search" },
   {
-    key: "tuned",
-    label: "Two turns ahead",
-    detail: "re-tuned on separate seeds",
-    win: 40.1,
-    kind: "search",
+    key: "expert",
+    label: "Learns from it again",
+    short: "Learns again",
+    detail: "two rounds, 106k games",
+    win: 56.7,
+    kind: "learn",
   },
-  {
-    key: "distill",
-    label: "Learns from it",
-    detail: "200,000 look-ahead games",
-    win: 43.1,
-    kind: "search",
-  },
-  { key: "retuned", label: "Re-tuned", detail: "switches on a clear margin", win: 45.1, kind: "search" },
 ] as const;
 
-/** Final, held-out evaluation (40,448 games, all seats rotated). */
+/** Final, held-out evaluation (40,448 games, all seats rotated). Source: web/data/summary.json evaluation. */
 export const finalEval = {
-  win: 45.1,
-  ci: [44.6, 45.6] as [number, number],
+  win: 56.7,
+  ci: [56.3, 57.2] as [number, number],
   balancedInSeat: 28.9,
-  allTables: 46.4,
+  allTables: 57.8,
   allTablesBalanced: 34.7,
   breakEven: 25,
 };
